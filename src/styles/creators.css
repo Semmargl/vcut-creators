@@ -1,0 +1,350 @@
+/* Стили страницы. Цвета — в переменных ниже. */
+.cr-body {
+  --bg: #0a0a09;
+  --w: 860px;
+  /* Стекло: полупрозрачная заливка, светлая кромка сверху и тень снизу. Кромка-градиент — .cr-panel::after. */
+  --glass: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.035) 45%, rgba(255, 255, 255, 0.06));
+  --glass-in: rgba(255, 255, 255, 0.055);
+  --glow: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+  --lift: 0 18px 44px -18px rgba(0, 0, 0, 0.75);
+  --s1: #141312;
+  --s2: #1d1c1a;
+  --line: rgba(255, 255, 255, 0.1);
+  --line-2: rgba(255, 255, 255, 0.2);
+  --fg: #f6f3ef;
+  --fg-2: #d2ccc5;
+  --fg-3: #b5ada5;
+  --acc: #ff6a1f;
+  --acc-grad: linear-gradient(180deg, #ff8a45 0%, #ff6a1f 55%, #f2581a 100%);
+  --acc-text: #ff8c50;
+  --acc-soft: #231a15;
+  --on-acc: #1a0700;
+  --sel: #a8623c;
+  --ok: #6dd48f;
+  --ok-bg: #11201a;
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 16px/1.5 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.cr-body *, .cr-body *::before, .cr-body *::after { box-sizing: border-box; }
+
+/* Свет под стеклом: вдвое слабее первого варианта и без красного. Градиенты, а не filter: blur — на слабых телефонах размытие огромных пятен роняет прокрутку. */
+.cr-body::before {
+  content: ''; position: fixed; inset: -10%; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(46vmax 40vmax at 72% 4%, rgba(236, 128, 66, 0.25), transparent 70%),
+    radial-gradient(44vmax 44vmax at 18% 52%, rgba(176, 92, 58, 0.23), transparent 70%),
+    radial-gradient(50vmax 36vmax at 74% 100%, rgba(236, 150, 84, 0.16), transparent 70%);
+}
+.cr { min-height: 100vh; display: flex; flex-direction: column; }
+/* Кроме кнопок: иначе у кнопок-ссылок белый текст на светлой заливке (24.12). */
+.cr a:not(.cr-btn) { color: inherit; }
+
+/* Текст гаснет у верхнего края, а не торчит обрезком над капсулой шапки. */
+.cr::before {
+  content: ''; position: fixed; inset: 0 0 auto; height: 64px; z-index: 4; pointer-events: none;
+  background: linear-gradient(rgba(10, 10, 9, 0.92), transparent);
+}
+/* Размытие подложки — только у шапки: под ней реально проезжает текст, под карточками один фон. */
+.cr-top {
+  position: sticky; top: 10px; z-index: 5;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  width: min(var(--w) - 24px, 100% - 24px); margin: 10px auto 0; padding: 8px 8px 8px 12px; border-radius: 999px;
+  background: linear-gradient(160deg, rgba(52, 49, 46, 0.62), rgba(22, 21, 20, 0.58));
+  -webkit-backdrop-filter: blur(18px) saturate(1.7); backdrop-filter: blur(18px) saturate(1.7);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: var(--glow), var(--lift);
+}
+.cr-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-size: 15px; }
+.cr-brand b { color: var(--acc-text); font-weight: 600; }
+.cr-logo {
+  width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center;
+  background: var(--acc-grad); color: var(--on-acc); font-weight: 800;
+}
+
+.cr-main { width: 100%; max-width: var(--w); margin: 0 auto; padding: 20px 12px 48px; flex: 1; }
+
+/* ---- стеклянная рамка: блик по кромке — градиент под маской, border так не умеет ---- */
+.cr-panel, .cr-card, .cr-script, .cr-steps li {
+  position: relative; background: var(--glass); box-shadow: var(--glow), var(--lift);
+}
+.cr-panel { padding: clamp(18px, 4.5vw, 36px); border-radius: 28px; }
+.cr-panel::after, .cr-card::after, .cr-script::after, .cr-steps li::after {
+  content: ''; position: absolute; inset: 0; padding: 1px; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(140deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.12) 28%, rgba(255, 255, 255, 0.06) 62%, rgba(255, 170, 120, 0.32));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+.cr-hero { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+.cr-hero h1 { margin: 0; font-size: clamp(28px, 6vw, 44px); line-height: 1.1; letter-spacing: -0.01em; }
+.cr-lead { margin: 0; color: var(--fg-2); font-size: 18px; max-width: 60ch; }
+.cr-note { margin: 0; color: var(--fg-3); font-size: 14px; }
+.cr-pill {
+  font-size: 13px; padding: 4px 12px; border-radius: 999px;
+  background: rgba(255, 140, 80, 0.09); color: var(--acc-text); border: 1px solid var(--sel);
+}
+.cr-pill--ok { background: rgba(109, 212, 143, 0.13); color: var(--ok); border-color: rgba(109, 212, 143, 0.4); }
+
+.cr-sec { margin-top: 44px; }
+.cr-sec h2 { margin: 0 0 6px; font-size: 26px; }
+.cr-sub { margin: 0 0 16px; color: var(--fg-3); }
+.cr-sec > h2 + .cr-grid, .cr-sec > h2 + .cr-steps, .cr-sec > h2 + .cr-faq, .cr-sec > h2 + .cr-tabs { margin-top: 16px; }
+
+.cr-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.cr-card { border-radius: 22px; padding: 20px; }
+.cr-card h3 { margin: 0 0 6px; font-size: 18px; }
+.cr-card p { margin: 0; color: var(--fg-2); font-size: 15px; }
+
+.cr-steps { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; counter-reset: cr; }
+.cr-steps li {
+  display: grid; gap: 2px; padding: 15px 18px 15px 54px; border-radius: 20px;
+}
+.cr-steps li::before {
+  counter-increment: cr; content: counter(cr);
+  position: absolute; left: 15px; top: 14px; width: 26px; height: 26px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 14px; font-weight: 700;
+  background: rgba(255, 140, 80, 0.12); color: var(--acc-text);
+}
+.cr-steps span { color: var(--fg-3); font-size: 15px; }
+
+.cr-faq { padding-block: 6px; }
+.cr-faq details { padding: 14px 0; }
+.cr-faq details + details { border-top: 1px solid var(--line); }
+.cr-faq summary { cursor: pointer; font-weight: 600; list-style: none; }
+.cr-faq summary::-webkit-details-marker { display: none; }
+.cr-faq summary::after { content: '+'; float: right; color: var(--fg-3); }
+.cr-faq details[open] summary::after { content: '−'; }
+.cr-faq p { margin: 8px 0 0; color: var(--fg-2); }
+
+/* ---- кнопки: один залитый Flare на экран (правило Mini App) ---- */
+.cr-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; padding: 0 22px; border-radius: 999px; border: 1px solid transparent;
+  font: inherit; font-weight: 600; text-decoration: none; cursor: pointer;
+  transition: transform 0.08s, filter 0.15s;
+}
+.cr-btn:active { transform: translateY(1px); }
+.cr-btn:disabled { opacity: 0.4; cursor: default; }
+.cr-btn--acc {
+  background: var(--acc-grad); color: var(--on-acc);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -6px 12px -6px rgba(120, 30, 0, 0.5), 0 10px 26px -10px rgba(255, 106, 31, 0.35);
+}
+.cr-body :is(button, a, summary, input, textarea):focus-visible { outline: 2px solid var(--acc-text); outline-offset: 2px; }
+.cr-btn--acc:hover:not(:disabled) { filter: brightness(1.06); }
+.cr-btn--light { background: #e6e1da; color: #0a0a09; }
+.cr-btn--ghost { background: var(--glass-in); color: var(--fg); border-color: var(--line-2); box-shadow: var(--glow); }
+.cr-btn--ghost:hover { background: rgba(255, 255, 255, 0.11); }
+.cr-btn--sm { min-height: 36px; padding: 0 14px; font-size: 14px; }
+.cr-link {
+  background: none; border: 0; padding: 0; font: inherit; color: var(--acc-text);
+  text-decoration: underline; cursor: pointer;
+}
+
+/* ---- анкета ---- */
+.cr-quiz { max-width: 620px; }
+.cr-progress { height: 6px; margin: 0 14px 14px; border-radius: 6px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+.cr-progress i { display: block; height: 100%; background: var(--acc); transition: width 0.25s; }
+.cr-count { margin: 0 0 4px; color: var(--fg-3); font-size: 14px; }
+.cr-q { margin: 0 0 6px; font-size: clamp(26px, 6vw, 34px); line-height: 1.15; }
+.cr-opts { display: grid; gap: 10px; }
+.cr-opt {
+  position: relative; display: grid; gap: 2px; text-align: left; width: 100%;
+  padding: 14px 48px 14px 18px; border-radius: 18px; cursor: pointer; box-shadow: var(--glow);
+  background: var(--glass-in); color: var(--fg); border: 1px solid var(--line); font: inherit;
+}
+.cr-opt:hover { border-color: var(--line-2); }
+.cr-opt.is-on { border-color: var(--sel); box-shadow: inset 0 0 0 1px var(--sel); background: rgba(255, 140, 80, 0.1); }
+.cr-opt-t { font-weight: 600; }
+.cr-opt-h { color: var(--fg-3); font-size: 14px; }
+.cr-mark {
+  position: absolute; right: 16px; top: 50%; width: 20px; height: 20px; margin-top: -10px;
+  border-radius: 50%; border: 2px solid var(--line-2);
+}
+.cr-mark--sq { border-radius: 6px; }
+.cr-opt.is-on .cr-mark { border-color: var(--acc); background: var(--acc); box-shadow: inset 0 0 0 3px var(--acc-soft); }
+.cr-field { display: grid; gap: 6px; color: var(--fg-3); font-size: 14px; }
+.cr-field input, .cr-field textarea {
+  min-height: 52px; padding: 0 16px; border-radius: 18px; font: inherit; font-size: 16px;
+  background: rgba(0, 0, 0, 0.28); color: var(--fg); border: 1px solid var(--line-2); outline: none;
+}
+.cr-field textarea { width: 100%; padding: 14px 16px; line-height: 1.5; resize: vertical; }
+.cr-field input::placeholder, .cr-field textarea::placeholder { color: var(--fg-3); opacity: 0.75; }
+.cr-field input:focus, .cr-field textarea:focus { border-color: var(--acc); }
+.cr-nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 24px; }
+.cr-nav .cr-btn { flex: 1; }
+
+/* ---- финал ---- */
+.cr-tabs { display: flex; gap: 4px; overflow-x: auto; margin-bottom: 14px; padding: 5px; scrollbar-width: none; border-radius: 999px; background: var(--glass); border: 1px solid var(--line); box-shadow: var(--glow); }
+.cr-tabs::-webkit-scrollbar { display: none; }
+.cr-tab {
+  flex: none; min-height: 38px; padding: 0 14px; border-radius: 999px; cursor: pointer; font: inherit;
+  background: none; color: var(--fg-2); border: 1px solid transparent;
+}
+.cr-tab:hover { color: var(--fg); }
+.cr-tab.is-on { background: rgba(255, 140, 80, 0.12); color: #ffb48a; border-color: rgba(255, 170, 120, 0.35); box-shadow: var(--glow); }
+
+.cr-foot {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+  padding: 20px max(16px, calc((100vw - var(--w)) / 2 + 16px)); border-top: 1px solid var(--line);
+  color: var(--fg-3); font-size: 13px;
+}
+.cr-foot a { color: var(--fg-2); }
+
+@media (prefers-reduced-motion: reduce) {
+  .cr-progress i, .cr-btn { transition: none; }
+}
+
+/* ---- гайд v2: полоса дедлайна, сценарии с референсами, дни, отправка, ставки ---- */
+.cr-body h1, .cr-body h2 { text-wrap: balance; }
+.cr-bar {
+  position: relative; z-index: 5; /* над затемнением верхнего края */
+  display: block; width: 100%; padding: 8px 16px; border: 0; cursor: pointer; font: inherit; font-size: 14px;
+  background: var(--acc-soft); color: var(--acc-text); text-align: center; border-bottom: 1px solid var(--sel);
+}
+.cr-bar.is-late { background: #2c1219; color: #ff7d93; border-color: #5a2430; }
+.cr-topnav { display: flex; gap: 8px; }
+.cr-kicker { margin: 0 0 8px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-3); }
+.cr-article { display: grid; gap: 14px; }
+.cr-article h2 { margin: 8px 0 0; font-size: 28px; }
+.cr-article > p { margin: 0; color: var(--fg-2); }
+.cr-article > h3 { margin: 18px 0 0; font-size: 20px; }
+.cr-hl { padding: 12px 16px; border-radius: 16px; background: rgba(255, 140, 80, 0.07); border: 1px solid rgba(255, 170, 120, 0.25); }
+.cr-links { display: grid; gap: 10px; margin-top: 6px; }
+.cr-cta { display: grid; gap: 10px; margin-top: 20px; }
+.cr-hero .cr-cta { width: 100%; margin-top: 6px; }
+.cr-panel.cr-article > h2 { margin-top: 0; }
+.cr-mt { margin-top: 12px; }
+.cr-steps--big li { padding-top: 16px; padding-bottom: 16px; }
+
+.cr-script {
+  display: grid; gap: 14px; padding: clamp(16px, 3.5vw, 26px); border-radius: 28px;
+}
+.cr-script h3 { margin: 0 0 4px; font-size: 20px; }
+.cr-script header p { margin: 0; color: var(--fg-3); }
+.cr-reels { display: grid; gap: 12px; align-content: start; }
+.cr-reel { margin: 0; display: grid; gap: 6px; }
+.cr-reel iframe {
+  width: 100%; aspect-ratio: 9 / 16; max-height: 640px; border: 0; border-radius: 14px; background: var(--s2);
+}
+.cr-reel figcaption { font-size: 13px; }
+.cr-reel figcaption a { color: var(--acc-text); }
+/* Подпись над текстом, а не слева: в узкой колонке значения рвались по два слова. */
+.cr-dl { margin: 0; }
+.cr-dl dt { color: var(--fg-3); font-size: 14px; }
+.cr-dl dd { margin: 2px 0 14px; color: var(--fg-2); }
+.cr-dl dd:last-child { margin-bottom: 0; }
+.cr-script-body { display: grid; gap: 16px; }
+.cr-do { display: grid; gap: 16px; align-content: start; }
+@media (min-width: 700px) { .cr-script-body { grid-template-columns: 300px 1fr; } }
+.cr-text { border-radius: 18px; background: rgba(0, 0, 0, 0.28); border: 1px solid var(--line); padding: 14px 16px; }
+.cr-text-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; color: var(--fg-3); font-size: 14px; }
+.cr-text-head b { color: var(--fg-2); font-weight: 600; }
+.cr-text-head .cr-btn { flex: none; }
+.cr-perks { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.cr-perks li { display: grid; gap: 2px; align-content: start; padding: 16px 18px; }
+.cr-perks span { color: var(--fg-2); font-size: 15px; }
+.cr-text p { margin: 0; white-space: pre-wrap; color: var(--fg); }
+
+.cr-days { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; }
+.cr-day {
+  display: grid; justify-items: center; gap: 2px; padding: 10px 4px; border-radius: 18px; cursor: pointer; font: inherit; box-shadow: var(--glow);
+  background: var(--glass-in); color: var(--fg-2); border: 1px solid var(--line);
+}
+.cr-day b { font-size: 24px; color: var(--fg); }
+.cr-day span { font-size: 12px; color: var(--fg-3); }
+.cr-day.is-on { border-color: var(--sel); box-shadow: inset 0 0 0 1px var(--sel); background: rgba(255, 140, 80, 0.1); }
+
+.cr-check { display: flex; gap: 10px; align-items: flex-start; color: var(--fg-2); font-size: 15px; cursor: pointer; }
+.cr-check input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--acc); flex: none; }
+.cr-err { margin: 0; color: #ff7d93; font-size: 14px; }
+
+/* Либо три в ряд, либо столбик: при двух третья карточка висела одна. */
+.cr-grid--3 { grid-template-columns: 1fr; }
+@media (min-width: 720px) { .cr-grid--3 { grid-template-columns: repeat(3, 1fr); } }
+.cr-rate { display: grid; gap: 6px; align-content: start; }
+.cr-rate p { margin: 0; }
+.cr-tag {
+  justify-self: start; font-size: 13px; padding: 3px 10px; border-radius: 999px;
+  border: 1px solid var(--line-2); color: var(--fg-2);
+}
+.cr-num { font: 700 44px/1.05 'Oswald', 'IBM Plex Sans', sans-serif; color: var(--fg); margin-top: 6px; }
+.cr-unit { color: var(--acc-text) !important; font-weight: 600; }
+/* Плашка над сценариями: референсы — ролики наших креаторов, которые залетели. */
+.cr-body .cr-proof { padding: 12px 16px; border-radius: 18px; background: rgba(255, 140, 80, 0.1); border: 1px solid rgba(255, 170, 120, 0.35); box-shadow: var(--glow); color: var(--fg); font-weight: 600; }
+
+/* ---- лендинг только про выплаты (23.12) ---- */
+.cr-actions { display: flex; flex-wrap: wrap; gap: 10px; width: 100%; }
+@media (max-width: 520px) { .cr-actions .cr-btn { width: 100%; } }
+.cr-btn { white-space: nowrap; }
+.cr-brand { white-space: nowrap; }
+/* Примеры прижаты к низу: у трёх карточек они стоят на одной линии при разной длине условия. */
+.cr-rate { grid-template-rows: auto auto auto 1fr auto; align-content: stretch; }
+.cr-ex { display: grid; gap: 4px; margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--line-2); font-size: 14px; }
+.cr-ex > span { display: flex; justify-content: space-between; gap: 8px; color: var(--fg-3); }
+.cr-ex b { color: var(--acc-text); font-weight: 600; white-space: nowrap; }
+.cr-rows { margin: 0; padding-block: 4px; }
+.cr-rows > div { display: grid; grid-template-columns: 130px 1fr; gap: 2px 14px; padding: 12px 0; }
+.cr-rows > div + div { border-top: 1px solid var(--line); }
+.cr-rows dt { color: var(--fg-3); }
+.cr-rows dd { margin: 0; color: var(--fg-2); }
+.cr-rows dd b { color: var(--fg); }
+@media (max-width: 520px) { .cr-rows > div { grid-template-columns: 1fr; } }
+.cr-text .cr-clip { max-height: 120px; overflow: auto; overflow-wrap: anywhere; }
+
+/* ---- линза над дорожкой звука ----
+ * Линза едет на x, копия дорожки внутри — на -x*S, поэтому под стеклом всегда тот же кусок, но крупнее. */
+.cr-wave {
+  --lw: 132px; --s: 1.35;
+  position: relative; container-type: inline-size; width: 100%; height: 104px; margin-top: 10px;
+  border-radius: 22px; background: rgba(0, 0, 0, 0.3); box-shadow: inset 0 1px 6px rgba(0, 0, 0, 0.5);
+}
+.cr-bars { display: flex; align-items: center; gap: 3px; width: 100cqw; height: 104px; padding: 16px 18px; }
+.cr-bars i { flex: 1; min-width: 0; border-radius: 4px; background: rgba(255, 255, 255, 0.42); }
+.cr-bars i.is-gap { height: 5px; background: rgba(255, 255, 255, 0.2); }
+.cr-lens {
+  position: absolute; left: 0; top: -9px; width: var(--lw); height: 122px; border-radius: 61px; overflow: hidden;
+  background: linear-gradient(150deg, #45352c, #231d1a 55%, #39291f);
+  animation: cr-lens 9s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+  box-shadow: 0 16px 34px -10px rgba(0, 0, 0, 0.8), 0 0 40px -8px rgba(255, 106, 31, 0.25);
+}
+.cr-lens::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit;
+  background: radial-gradient(70% 34% at 34% 6%, rgba(255, 255, 255, 0.4), transparent);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4), inset 7px 7px 12px -8px rgba(255, 255, 255, 0.85),
+    inset -8px -8px 14px -8px rgba(255, 190, 150, 0.6);
+}
+.cr-bars--in { position: absolute; left: 0; top: 9px; transform-origin: 0 50%; animation: cr-lens-in 9s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate; }
+.cr-bars--in i { background: linear-gradient(#ffb27f, #ff6a1f); }
+.cr-bars--in i.is-gap { visibility: hidden; }
+@keyframes cr-lens { from { transform: translateX(8px); } to { transform: translateX(calc(100cqw - var(--lw) - 8px)); } }
+@keyframes cr-lens-in {
+  from { transform: translateX(calc(-8px * var(--s) - var(--lw) / 2 * (var(--s) - 1))) scale(var(--s)); }
+  to { transform: translateX(calc((8px + var(--lw) - 100cqw) * var(--s) - var(--lw) / 2 * (var(--s) - 1))) scale(var(--s)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cr-lens, .cr-bars--in { animation-duration: 1s; animation-delay: -0.5s; animation-play-state: paused; }
+}
+
+/* ---- правки 24.12: шаги-ссылки, ролики «до/после», варианты оплаты столбиком ---- */
+/* Нажимается вся карточка шага, а не только слова: отступы li переехали внутрь ссылки. */
+.cr-steps--big li { padding: 0; }
+.cr-step {
+  display: grid; gap: 2px; width: 100%; padding: 16px 48px 16px 54px; border: 0; border-radius: 20px; background: none;
+  color: var(--fg); font: inherit; text-align: left; text-decoration: none; cursor: pointer;
+}
+.cr-step::after { content: '→'; position: absolute; right: 18px; top: 50%; transform: translateY(-50%); color: var(--acc-text); font-size: 20px; }
+.cr-step:hover { background: rgba(255, 255, 255, 0.05); }
+.cr-clips { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 620px; }
+.cr-clip-v { margin: 0; padding: 10px; }
+.cr-clip-v video, .cr-clip-empty { display: block; width: 100%; aspect-ratio: 9 / 16; border-radius: 14px; background: rgba(0, 0, 0, 0.35); object-fit: cover; }
+.cr-clip-empty { display: grid; place-items: center; padding: 8px; text-align: center; color: var(--fg-3); font-size: 14px; }
+.cr-clip-v figcaption { display: grid; padding: 10px 6px 4px; }
+.cr-clip-v figcaption span { color: var(--fg-3); font-size: 14px; }
+.cr-vars { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+.cr-vars li { display: grid; gap: 2px; padding: 12px 14px; border-radius: 14px; background: var(--glass-in); border: 1px solid var(--line); }
+.cr-vars b { color: var(--acc-text); font-weight: 600; }
+.cr-vars span { color: var(--fg-2); font-size: 15px; }
